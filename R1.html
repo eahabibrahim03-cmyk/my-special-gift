@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مجرتنا الخاصة 💙</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #00d2ff; --glass: rgba(255, 255, 255, 0.1); --gold: #ffd700; }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-user-select: none; user-select: none; }
+        
+        body { 
+            font-family: 'Cairo', sans-serif; direction: rtl; background: #000; color: white; 
+            overflow: hidden; height: 100vh; width: 100vw; 
+            background: radial-gradient(circle at center, #1b2735 0%, #090a0f 100%);
+        }
+
+        #galaxy-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+        
+        .page { 
+            position: absolute; width: 100%; height: 100%; display: flex; flex-direction: column; 
+            align-items: center; justify-content: center; text-align: center; 
+            opacity: 0; visibility: hidden; transition: 1s cubic-bezier(0.4, 0, 0.2, 1); padding: 20px; z-index: 10;
+        }
+        .page.active { opacity: 1; visibility: visible; }
+
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 20px rgba(0, 210, 255, 0.2); }
+            50% { box-shadow: 0 0 50px rgba(0, 210, 255, 0.6); }
+            100% { box-shadow: 0 0 20px rgba(0, 210, 255, 0.2); }
+        }
+
+        .wheel-container { position: relative; width: 260px; height: 260px; margin-bottom: 20px; }
+        .wheel {
+            width: 100%; height: 100%; border-radius: 50%; border: 6px solid var(--primary);
+            background: conic-gradient(from 0deg, #00d2ff11, #004e9233, #00d2ff11, #004e9233);
+            animation: pulse-glow 3s infinite ease-in-out;
+            transition: transform 4s cubic-bezier(0.15, 0, 0.15, 1);
+            display: flex; align-items: center; justify-content: center;
+        }
+        #traitDisplay {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-family: 'Pacifico', cursive; font-size: 2.2rem; color: var(--gold);
+            text-shadow: 0 0 20px var(--gold); opacity: 0; transition: 0.8s ease; width: 100%;
+        }
+
+        .memory-wall { display: flex; gap: 20px; overflow-x: auto; padding: 40px 20px; width: 100%; perspective: 1000px; scroll-snap-type: x mandatory; }
+        .memory-item { min-width: 280px; height: 380px; background: transparent; perspective: 1000px; scroll-snap-align: center; cursor: pointer; }
+        .memory-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1); transform-style: preserve-3d; }
+        .memory-item.flipped .memory-inner { transform: rotateY(180deg); }
+        .memory-front, .memory-back { position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; border-radius: 15px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .memory-front { background: white; border: 2px solid white; }
+        .memory-front img { width: 100%; height: 100%; object-fit: cover; }
+        .memory-back { background: #fff; color: #333; transform: rotateY(180deg); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; border: 2px solid var(--primary); }
+        .memory-back p { font-weight: bold; font-size: 1.1rem; line-height: 1.6; }
+
+        .promises-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 20px; width: 100%; max-width: 350px; }
+        .promise-card { background: var(--glass); border: 1px solid var(--primary); padding: 20px; border-radius: 15px; font-size: 1.8rem; cursor: pointer; transition: 0.3s; }
+        .promise-card:hover { transform: scale(1.05); background: rgba(0, 210, 255, 0.2); }
+
+        .wish-container { background: var(--glass); padding: 20px; border-radius: 20px; border: 1px solid var(--primary); width: 100%; max-width: 320px; margin-top: 20px; }
+        #wishInput { background: transparent; border: none; border-bottom: 2px solid var(--primary); color: white; width: 100%; padding: 10px; text-align: center; outline: none; margin-bottom: 10px; font-size: 1.1rem; }
+        #shooting-wish { position: fixed; color: var(--gold); pointer-events: none; z-index: 100; font-family: 'Cairo', sans-serif; font-weight: bold; font-size: 2.5rem; text-shadow: 0 0 20px var(--gold); display: none; white-space: nowrap; }
+
+        .bottle-icon { font-size: 3.5rem; cursor: pointer; margin-top: 20px; animation: float 3s ease-in-out infinite; filter: drop-shadow(0 0 10px var(--primary)); }
+        @keyframes float { 0%, 100% { transform: translateY(0) rotate(5deg); } 50% { transform: translateY(-15px) rotate(-5deg); } }
+        #bottle-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.9); z-index: 1000; display:none; align-items:center; justify-content:center; padding: 30px; }
+        .bottle-content { background: #fdf5e6; color: #4a3728; padding: 30px; border-radius: 5px; font-family: 'Pacifico', cursive; font-size: 1.4rem; position: relative; box-shadow: 0 0 50px rgba(255,255,255,0.2); max-width: 400px; line-height: 1.6; }
+        .close-bottle { position: absolute; top: 10px; right: 10px; cursor: pointer; font-family: sans-serif; font-weight: bold; }
+
+        .next-btn { margin: 8px; padding: 12px 30px; background: linear-gradient(45deg, var(--primary), #004e92); color: white; border: none; border-radius: 50px; cursor: pointer; font-size: 0.9rem; font-weight: bold; box-shadow: 0 4px 15px rgba(0, 210, 255, 0.4); }
+        .time-counter { display: flex; gap: 8px; margin: 15px 0; }
+        .time-unit { background: var(--glass); padding: 10px; border-radius: 10px; border: 1px solid var(--primary); min-width: 65px; }
+        .handwritten-text { font-family: 'Pacifico', cursive; font-size: 1.6rem; color: var(--primary); }
+        ::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body>
+
+<div id="galaxy-container"></div>
+<audio id="bgMusic" loop><source src="music.mp3" type="audio/mpeg"></audio>
+<div id="shooting-wish"></div>
+
+<div id="bottle-overlay" onclick="this.style.display='none'">
+    <div class="bottle-content" onclick="event.stopPropagation()">
+        <span class="close-bottle" onclick="document.getElementById('bottle-overlay').style.display='none'">X</span>
+        <p>إلى صانعة سعادتي.. <br> أردتُ فقط أن أخبرك سراً: "أنتِ الموطن الوحيد الذي لا أريد الرحيل عنه أبداً." 💙</p>
+    </div>
+</div>
+
+<section id="lock" class="page active">
+    <h1 onclick="devEntry()" style="font-size: 3rem; cursor:pointer">✨</h1>
+    <h2 class="handwritten-text">انتظري يا جميلة..</h2>
+    <div id="countdown" style="font-size: 2.2rem; color: var(--primary); font-family: monospace; margin: 15px;">جاري التحقق..</div>
+    <p style="color: #aaa;">الجمال يستحق الانتظار 💙</p>
+    <button id="entryBtn" class="next-btn" style="display:none;" onclick="startExperience()">افتحي البوابة 🚀</button>
+</section>
+
+<section id="luck" class="page">
+    <h2 class="handwritten-text">دوري واكتشفي صفتك ✨</h2>
+    <div class="wheel-container">
+        <div id="wheel" class="wheel"><div id="centerStar" style="font-size:3rem">✨</div></div>
+        <div id="traitDisplay"></div>
+    </div>
+    <button id="spinBtn" class="next-btn" onclick="spinWheel()">لف العجلة</button>
+    <button class="next-btn" onclick="goToPage(2)">شريط الذكريات 🎞️</button>
+</section>
+
+<section id="memories" class="page">
+    <h2 class="handwritten-text">أجمل لحظاتنا 🎞️</h2>
+    <div class="memory-wall" id="memoryWall"></div>
+    <button class="next-btn" onclick="goToPage(3)">أيامنا سوياً ⏳</button>
+</section>
+
+<section id="counterPage" class="page">
+    <h2 class="handwritten-text">أيامنا منذ البداية..</h2>
+    <div class="time-counter">
+        <div class="time-unit"><span id="daysCount">0</span><br>يوم</div>
+        <div class="time-unit"><span id="hoursCount">0</span><br>ساعة</div>
+        <div class="time-unit"><span id="minsCount">0</span><br>دقيقة</div>
+    </div>
+    <button class="next-btn" onclick="goToPage(4)">صندوق الأمنيات 🎁</button>
+</section>
+
+<section id="wishPage" class="page">
+    <h2 class="handwritten-text">تمني أمنية للمستقبل 🌙</h2>
+    <div class="wish-container">
+        <input type="text" id="wishInput" placeholder="اكتبي أمنيتك هنا...">
+        <button class="next-btn" onclick="sendWish()">أطلقيها في المجرة ✨</button>
+    </div>
+    <div class="bottle-icon" onclick="document.getElementById('bottle-overlay').style.display='flex'">🍾</div>
+    <p style="font-size: 0.8rem; color: var(--primary);">هناك رسالة في الزجاجة.. افتحيها</p>
+    <button class="next-btn" style="margin-top: 20px;" onclick="goToPage(5)">وعود النجوم 🌌</button>
+</section>
+
+<section id="promises" class="page">
+    <h2 class="handwritten-text">وعودنا تحت ضوء النجوم ✨</h2>
+    <div class="promises-grid">
+        <div class="promise-card" onclick="revealPromise(this, 'أعدكِ أن أشارككِ همومك الصغيرة قبل الكبيرة، وألا أترككِ تواجهين حزنكِ وحدكِ أبداً  🌸')">⭐</div>
+        <div class="promise-card" onclick="revealPromise(this, 'أعدكِ أن يكون كتفي دائماً متاحاً لكِ لترمي عليه تعب يومكِ الطويل   💙')">🫶🏻</div>
+        <div class="promise-card" onclick="revealPromise(this, 'أعدك ألا نكبر في العمر فقط، بل أن نكبر في الحب، والتفاهم، وأن نبني معاً ذكريات تبتسم لها وجوهنا في المشيب   ♾️')">🔭</div>
+        <div class="promise-card" onclick="revealPromise(this, 'أعدك أن أسمع صمتك قبل حديثك، وأن أفهم نظراتك حين تعجز الكلمات عن وصف ما تشعرين به  🏠')">🫂</div>
+    </div>
+    <p id="promiseText" style="margin-top: 30px; min-height: 40px; color: var(--gold); font-weight: bold; font-size: 1.2rem;"></p>
+    <button class="next-btn" style="margin-top: 20px;" onclick="goToPage(6)">كلمتي الأخيرة 💙</button>
+</section>
+
+<section id="final" class="page">
+    <div class="handwritten-text" id="finalText"></div>
+    <button class="next-btn" style="display:none; margin-top: 20px;" id="restartBtn" onclick="location.reload()">إعادة الرحلة 🔄</button>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+// تم تعديل المسار هنا ليكون مباشراً (بدون فولدر images) لسهولة الرفع من الموبايل
+const memoriesData = [
+    { src: "photo1.jpg", text: "أول لحظة جمعتنا.. البداية لكل شيء جميل 💙" },
+    { src: "photo2.jpg", text: "ضحكتك في الصورة دي بتختصر معنى السعادة ✨" },
+    { src: "photo3.jpg", text: "يوم ملوش زي، محفور في ذاكرتي بكل تفاصيله ♾️" },
+    { src: "photo4.jpg", text: "في عيونك بشوف وطن وأمان ملوش حدود 🌸" },
+    { src: "photo5.jpg", text: "أجمل صدفة غيرت مجرى حياتي كلها 🎁" },
+    { src: "photo6.jpg", text: "كل مكان بنروحه سوا بيتحول لذكرى مابتتنسيش 📍" },
+    { src: "photo7.jpg", text: "يا رب الدفء اللي في قلبك يفضل محاوطني دايماً ☕" },
+    { src: "photo8.jpg", text: "تفاصيلك الصغيرة هي اللي خلتني أحبك بعمق 🌙" },
+    { src: "photo9.jpg", text: "سندك وقت التعب، وفرحتك وقت الضيق 🤝" },
+    { src: "photo10.jpg", text: "وجودك جنبي هو القوة اللي بتخليني أكمل 🛡️" },
+    { src: "photo11.jpg", text: "أحلى 'سيلفي' في المجرة كلها! 🤳💙" },
+    { src: "photo12.jpg", text: "يومها كان الجو بارد بس قلبك كان مدفيني 🔥" },
+    { src: "photo13.jpg", text: "ضحكتنا سوا هي الموسيقى المفضلة لقلبي 🎶" },
+    { src: "photo14.jpg", text: "شكراً لكونك الشخص اللي بيفهمني من غير كلام 🎈" },
+    { src: "photo15.jpg", text: "كل سنة وإحنا بنكبر سوا وبنحقق أحلامنا 🏠" },
+    { src: "photo16.jpg", text: "نظرة عينك دي هي اللي سحرتني من أول يوم 😍" },
+    { src: "photo17.jpg", text: "معاكِ بس بس إني على طبيعتي ومبسوط 🫶🏻" },
+    { src: "photo18.jpg", text: "اللحظة دي كانت مليانة هدوء وحب حقيقي ✨" },
+    { src: "photo19.jpg", text: "يا أجمل هدية من ربنا.. ربنا يديمك ليَّ 🤲" },
+    { src: "photo20.jpg", text: "نهاية الشريط.. بس بدايتنا لسه بتجدد كل يوم ♾️💙" }
+];
+
+// يمكنك تغيير هذه الصفات كما تشاء
+const traits = ["رقيقة", "أغلى ما عندى ", "فاتنة", "نادرة", "جميلة", "حنونة", "ضحكتك حلوة"]
+const startDate = new Date("2023-01-01T00:00:00");
+let currentRotation = 0;
+let devClicks = 0;
+
+function devEntry() { devClicks++; if(devClicks >= 3) document.getElementById('entryBtn').style.display = 'block'; }
+
+function spinWheel() {
+    const wheel = document.getElementById('wheel');
+    const display = document.getElementById('traitDisplay');
+    const star = document.getElementById('centerStar');
+    const btn = document.getElementById('spinBtn');
+    star.style.opacity = "0"; display.style.opacity = "0"; btn.disabled = true;
+    currentRotation += Math.floor(2000 + Math.random() * 2000);
+    wheel.style.transform = `rotate(${currentRotation}deg)`;
+    setTimeout(() => {
+        display.innerText = traits[Math.floor(Math.random()*traits.length)];
+        display.style.opacity = "1"; btn.disabled = false;
+    }, 4000);
+}
+
+function revealPromise(el, txt) {
+    document.getElementById('promiseText').innerText = txt;
+    el.style.boxShadow = "0 0 20px var(--primary)";
+    el.style.borderColor = "var(--gold)";
+}
+
+function sendWish() {
+    const input = document.getElementById('wishInput');
+    const wishTxt = input.value;
+    if(!wishTxt) return;
+    const s = document.getElementById('shooting-wish');
+    s.innerText = wishTxt; s.style.display = "block"; s.style.left = "50%"; s.style.top = "50%";
+    s.animate([
+        { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
+        { transform: 'translate(300px, -600px) scale(0)', opacity: 0 }
+    ], { duration: 2500, easing: 'ease-in' });
+    setTimeout(() => { s.style.display = "none"; input.value = ""; }, 2500);
+}
+
+function goToPage(idx) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    const ids = ['lock', 'luck', 'memories', 'counterPage', 'wishPage', 'promises', 'final'];
+    document.getElementById(ids[idx]).classList.add('active');
+    if(idx === 2) loadMemories();
+    if(idx === 3) setInterval(updateCounter, 1000);
+    if(idx === 6) typeWriter("finalText", " كل سنة وأنتِ طيبة يا أكتر حد حبيته في حياتي، ويا أكتر إنسانة غيرت فيا للأحسن.هفضل متذكر  اليوم اللي ربنا رزقني فيه بيكي. بوعدك أفضل أحبك أكتر وأكتر مع كل يوم بيعدي، وأكون لكِ السند والأمان اللي مبيخلصش🫂💞. ربنا يديمك في عمري يا عمري 🌚💙💗 بحبك أوي happy Birthday . ♾️💙");
+}
+
+function loadMemories() {
+    const wall = document.getElementById('memoryWall');
+    if(wall.innerHTML !== "") return;
+    memoriesData.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'memory-item';
+        card.onclick = function() { this.classList.toggle('flipped'); };
+        card.innerHTML = `
+            <div class="memory-inner">
+                <div class="memory-front">
+                    <img src="${item.src}" onerror="this.src='https://via.placeholder.com/280x380/0b2a5e/00d2ff?text=الصورة+غير+موجودة'">
+                </div>
+                <div class="memory-back">
+                    <p>${item.text}</p>
+                    <span style="margin-top:15px; font-size:1.5rem;">💙</span>
+                </div>
+            </div>`;
+        wall.appendChild(card);
+    });
+}
+
+function updateCounter() {
+    const now = new Date();
+    const diff = now - startDate;
+    document.getElementById('daysCount').innerText = Math.floor(diff/86400000);
+    document.getElementById('hoursCount').innerText = Math.floor((diff%86400000)/3600000);
+    document.getElementById('minsCount').innerText = Math.floor((diff%3600000)/60000);
+}
+
+function startExperience() { document.getElementById('bgMusic').play().catch(()=>{}); goToPage(1); }
+
+function typeWriter(id, txt) {
+    let i = 0; const el = document.getElementById(id); el.innerHTML = "";
+    const timer = setInterval(() => {
+        if(i < txt.length) el.innerHTML += txt.charAt(i++);
+        else { clearInterval(timer); document.getElementById('restartBtn').style.display = 'block'; }
+    }, 100);
+}
+
+// تعديل التاريخ ليكون اليوم 3 مارس لكي يفتح الموقع فوراً
+setInterval(() => {
+    const diff = new Date("2026-03-04T00:00:00").getTime() - new Date().getTime();
+    if(diff <= 0) { document.getElementById('entryBtn').style.display = 'block'; document.getElementById('countdown').innerText = "حان الوقت 💙"; }
+    else {
+        const d = Math.floor(diff/86400000); const h = Math.floor((diff%86400000)/3600000);
+        const m = Math.floor((diff%3600000)/60000); const s = Math.floor((diff%60000)/1000);
+        document.getElementById('countdown').innerText = `${d}d ${h}:${m}:${s}`;
+    }
+}, 1000);
+
+let scene, camera, renderer, stars;
+function initGalaxy() {
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 1, 1000);
+    camera.position.z = 1; camera.rotation.x = Math.PI/2;
+    renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.getElementById('galaxy-container').appendChild(renderer.domElement);
+    const geo = new THREE.BufferGeometry(); const pos = [];
+    for(let i=0; i<2500; i++) pos.push(Math.random()*600-300, Math.random()*600-300, Math.random()*600-300);
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    stars = new THREE.Points(geo, new THREE.PointsMaterial({color:0xffffff, size:0.8}));
+    scene.add(stars);
+    const animate = () => { requestAnimationFrame(animate); stars.rotation.y += 0.001; renderer.render(scene, camera); };
+    animate();
+}
+initGalaxy();
+</script>
+</body>
+</html>
